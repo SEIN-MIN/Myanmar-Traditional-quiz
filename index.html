@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5a3512">
+  <title>Myanmar Culture Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-overlay"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span><span>MYANMAR CULTURE</span></div>
+    <div class="top-actions">
+      <span class="language-label">日本語 ・ မြန်မာ</span>
+      <button class="icon-btn" id="fullscreenBtn" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="screen welcome-screen active" id="welcomeScreen">
+      <div class="ornament">❖ ───────── ✦ ───────── ❖</div>
+      <p class="eyebrow">WELCOME TO OUR PRESENTATION</p>
+      <h1>Myanmar Culture<br><span>Quiz Challenge</span></h1>
+      <p class="subtitle">ミャンマー文化クイズ ・ မြန်မာ့ယဉ်ကျေးမှု ဉာဏ်စမ်း</p>
+      <div class="welcome-divider"><span>✦</span></div>
+      <p class="welcome-copy">Discover the beauty of Myanmar culture.<br>မြန်မာ့ယဉ်ကျေးမှုအကြောင်း အတူတူလေ့လာကြရအောင်။</p>
+      <button class="primary-btn" id="startBtn">START QUIZ <span>➜</span></button>
+      <p class="small-note">Press ENTER to begin</p>
+      <div class="ornament bottom-ornament">❖ ───────── ✦ ───────── ❖</div>
+    </section>
+
+    <section class="screen selection-screen" id="selectionScreen">
+      <div class="ornament">❖ ───────── ✦ ───────── ❖</div>
+      <p class="eyebrow">CHOOSE YOUR QUIZ</p>
+      <h1 class="selection-title">Quiz <span>1–50</span></h1>
+      <p class="selection-subtitle">နံပါတ်တစ်ခုကို ရွေးပြီး Quiz စတင်ပါ / 番号を選んでクイズを始めましょう</p>
+      <div class="quiz-number-grid" id="quizNumberGrid" aria-label="Quiz numbers 1 to 50"></div>
+      <p class="selection-note">Available quizzes are highlighted. More quizzes will be added soon.</p>
+      <button class="secondary-btn selection-back" id="selectionBackBtn">← BACK</button>
+    </section>
+
+    <section class="screen quiz-screen" id="quizScreen">
+      <div class="quiz-heading">
+        <div>
+          <p class="eyebrow">MYANMAR CULTURE QUIZ</p>
+          <h2>Test Your Knowledge</h2>
+        </div>
+        <div class="score-pill">SCORE <strong id="score">0</strong></div>
+      </div>
+      <div class="progress-area">
+        <div class="progress-meta"><span id="questionCount">QUESTION 01 / 05</span><span id="progressPercent">20%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <article class="question-card">
+        <div class="question-number" id="questionNumber">QUESTION 01</div>
+        <img class="question-image" id="questionImage" alt="Question illustration" hidden>
+        <h3 id="questionJapanese">ミャンマーの文化についての質問</h3>
+        <h2 id="questionBurmese">မြန်မာ့ယဉ်ကျေးမှုနဲ့ပတ်သက်တဲ့ မေးခွန်း</h2>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </article>
+      <div class="quiz-controls">
+        <button class="secondary-btn" id="revealBtn">SHOW ANSWER / အဖြေပြပါ</button>
+        <button class="primary-btn next-btn" id="nextBtn" disabled>NEXT <span>➜</span></button>
+      </div>
+      <p class="keyboard-hint">Keyboard: 1–4 select · Enter next · F fullscreen</p>
+    </section>
+
+    <section class="screen result-screen" id="resultScreen">
+      <div class="ornament">❖ ───────── ✦ ───────── ❖</div>
+      <p class="eyebrow">QUIZ COMPLETED</p>
+      <h1>お疲れさまでした！<br><span>ကျေးဇူးတင်ပါတယ်</span></h1>
+      <div class="result-medal">✦</div>
+      <p class="result-label">YOUR FINAL SCORE</p>
+      <div class="final-score"><span id="finalScore">0</span><small id="totalScore">/ 5</small></div>
+      <p class="result-message" id="resultMessage">Thank you for joining our quiz!</p>
+      <button class="primary-btn" id="restartBtn">PLAY AGAIN <span>↻</span></button>
+      <button class="secondary-btn" id="returnGridBtn">BACK TO QUIZ NUMBERS</button>
+      <div class="ornament bottom-ornament">❖ ───────── ✦ ───────── ❖</div>
+    </section>
+  </main>
+  <footer>✦ &nbsp; ESSENTIAL PRESENTATION &nbsp; ✦</footer>
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
