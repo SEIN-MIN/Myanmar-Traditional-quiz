@@ -2,22 +2,23 @@ const $ = (id) => document.getElementById(id);
 const screens = ["welcomeScreen", "selectionScreen", "quizScreen", "resultScreen"];
 let currentQuestion = 0, score = 0, selectedIndex = null, answered = false;
 let activeQuestions = [];
+const playedQuizNumbers = new Set();
 function showScreen(id) { screens.forEach(screen => $(screen).classList.toggle("active", screen === id)); }
 function showSelection() { buildQuizGrid(); showScreen("selectionScreen"); }
 function buildQuizGrid() {
   const grid = $("quizNumberGrid"); grid.innerHTML = "";
-  for (let n = 1; n <= 50; n++) {
+  for (let n = 1; n <= 10; n++) {
     const button = document.createElement("button");
-    button.className = "quiz-number" + (n <= quizQuestions.length ? " available" : " locked");
+    button.className = "quiz-number available" + (playedQuizNumbers.has(n) ? " played" : "");
     button.type = "button"; button.textContent = n;
-    button.setAttribute("aria-label", n <= quizQuestions.length ? `Quiz ${n}` : `Quiz ${n}, not added yet`);
-    if (n <= quizQuestions.length) button.addEventListener("click", () => startQuiz(n - 1));
-    else { button.disabled = true; button.title = "Quiz မထည့်ရသေးပါ / Coming soon"; }
+    button.setAttribute("aria-label", playedQuizNumbers.has(n) ? `Quiz ${n}, already played` : `Quiz ${n}`);
+    button.addEventListener("click", () => startQuiz(n - 1));
     grid.appendChild(button);
   }
 }
 function startQuiz(index) {
   activeQuestions = [quizQuestions[index]]; currentQuestion = 0; score = 0;
+  playedQuizNumbers.add(index + 1);
   $("score").textContent = score; showScreen("quizScreen"); renderQuestion();
 }
 function renderQuestion() {
@@ -32,7 +33,7 @@ function renderQuestion() {
   $("questionJapanese").textContent = q.japanese;
   $("questionBurmese").textContent = q.burmese || "";
   $("feedback").textContent = ""; $("nextBtn").disabled = true;
-  $("nextBtn").innerHTML = 'FINISH <span>✦</span>';
+  $("nextBtn").innerHTML = 'NEXT <span>➜</span>';
   const grid = $("optionsGrid"); grid.innerHTML = "";
   q.options.forEach((option, index) => {
     const button = document.createElement("button"); button.className = "option-btn"; button.type = "button";
@@ -56,22 +57,93 @@ function revealAnswer() {
   else $("feedback").textContent = "残念！ အဖြေမှန်က " + q.options[q.correctIndex] + " ဖြစ်ပါတယ်။ " + (q.explanation || "");
   $("nextBtn").disabled = false;
 }
-function nextQuestion() { if (!answered) { if (selectedIndex === null) return; revealAnswer(); return; } showResults(); }
+function nextQuestion() { if (!answered) { if (selectedIndex === null) return; revealAnswer(); return; } showSelection(); }
 function showResults() {
   $("finalScore").textContent = score; $("totalScore").textContent = `/ ${activeQuestions.length}`;
   $("resultMessage").textContent = score === 1 ? "すばらしい！ အရမ်းတော်ပါတယ်။ Thank you for playing!" : "参加してくれてありがとう！ ပါဝင်ပေးတဲ့အတွက် ကျေးဇူးတင်ပါတယ်။";
   showScreen("resultScreen");
 }
-function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
-$("startBtn").addEventListener("click", showSelection);
-$("selectionBackBtn").addEventListener("click", () => showScreen("welcomeScreen"));
-$("revealBtn").addEventListener("click", revealAnswer); $("nextBtn").addEventListener("click", nextQuestion);
-$("restartBtn").addEventListener("click", () => showSelection()); $("returnGridBtn").addEventListener("click", showSelection);
-$("fullscreenBtn").addEventListener("click", toggleFullscreen);
+
+function syncFullscreenButton() {
+  const active = !!(document.fullscreenElement || document.webkitFullscreenElement ||
+    document.body.classList.contains("app-fullscreen"));
+  const button = $("fullscreenBtn");
+  if (!button) return;
+  button.textContent = active ? "⤢" : "⛶";
+  button.title = active ? "Exit fullscreen" : "Fullscreen";
+  button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+}
+
+function toggleFullscreen() {
+  const root = document.documentElement;
+  const body = document.body;
+  const isNativeFullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const isFallbackFullscreen = body.classList.contains("app-fullscreen");
+
+  if (isNativeFullscreen) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) {
+      try {
+        const result = exit.call(document);
+        if (result && typeof result.catch === "function") result.catch(() => {});
+      } catch (error) {}
+    }
+    body.classList.remove("app-fullscreen");
+    syncFullscreenButton();
+    return;
+  }
+
+  if (isFallbackFullscreen) {
+    body.classList.remove("app-fullscreen");
+    syncFullscreenButton();
+    return;
+  }
+
+  // Request native fullscreen immediately inside the click event. Do not await
+  // anything before this call: browsers require a direct user gesture.
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (request) {
+    try {
+      const result = request.call(root);
+      if (result && typeof result.catch === "function") {
+        result.catch(() => {
+          // Some embedded previews block native fullscreen. Keep the page usable
+          // and switch to a full-viewport presentation layout instead.
+          body.classList.add("app-fullscreen");
+          syncFullscreenButton();
+        });
+      }
+    } catch (error) {
+      body.classList.add("app-fullscreen");
+    }
+  } else {
+    body.classList.add("app-fullscreen");
+  }
+  syncFullscreenButton();
+}
+
+document.addEventListener("fullscreenchange", syncFullscreenButton);
+document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+
+const bindClick = (id, handler) => {
+  const element = $(id);
+  if (element) element.addEventListener("click", handler);
+};
+bindClick("startBtn", showSelection);
+bindClick("selectionBackBtn", () => showScreen("welcomeScreen"));
+bindClick("revealBtn", revealAnswer);
+bindClick("nextBtn", nextQuestion);
+bindClick("restartBtn", showSelection); // Optional legacy button; safe if absent.
+bindClick("returnGridBtn", showSelection);
+bindClick("fullscreenBtn", toggleFullscreen);
+
 document.addEventListener("keydown", (event) => {
-  if (event.key.toLowerCase() === "f") toggleFullscreen();
-  if ($("welcomeScreen").classList.contains("active") && event.key === "Enter") showSelection();
-  if (!$ ("quizScreen").classList.contains("active")) return;
-  if (["1","2","3","4"].includes(event.key)) chooseAnswer(Number(event.key) - 1);
-  if (event.key === "Enter" && !$("nextBtn").disabled) nextQuestion();
+  if (event.key.toLowerCase() === "f" && !event.repeat) toggleFullscreen();
+  if ($("welcomeScreen")?.classList.contains("active") && event.key === "Enter") showSelection();
+  if (!$("quizScreen")?.classList.contains("active")) return;
+  if (["1", "2", "3", "4"].includes(event.key)) chooseAnswer(Number(event.key) - 1);
+  if (event.key === "Enter" && !$("nextBtn")?.disabled) nextQuestion();
 });
+
+window.addEventListener("resize", syncFullscreenButton);
+syncFullscreenButton();

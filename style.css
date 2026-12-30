@@ -36,6 +36,14 @@ body {
   width: min(1100px, 94%); margin: auto; padding: 22px 0 35px;
   display: flex; align-items: center; justify-content: center; flex: 1;
 }
+.brand-logo {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #c18425;
+    display: block;
+}
 .screen {
   display: none; width: 100%; max-width: 940px; text-align: center;
   padding: clamp(25px, 5vw, 62px); position: relative;
@@ -143,3 +151,81 @@ footer { text-align: center; padding: 15px; color: #916a36; font-size: .65rem; l
 .selection-back { margin-top:8px; }
 #returnGridBtn { display:block; margin:14px auto 0; }
 @media(max-width:650px) { .quiz-number-grid { grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; max-width:360px; } .quiz-number { font-size:1rem; } }
+
+/* Presentation mode: show only ten large quiz-number tiles. */
+.selection-screen { width:100%; max-width:none; min-height:calc(100vh - 130px); display:none; flex-direction:column; justify-content:center; }
+.selection-screen.active { display:flex; }
+.quiz-number-grid { width:min(100%, 1120px); max-width:none; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:clamp(16px, 3vw, 34px); margin:clamp(20px, 5vh, 48px) auto; }
+.quiz-number { width:100%; aspect-ratio:1.15; border-radius:18px; font-size:clamp(2rem, 6vw, 5rem); border-width:2px; }
+.quiz-number.available { background:linear-gradient(145deg,#e5c16d,#b5791d); }
+.quiz-number.played { background:linear-gradient(145deg,#ff7777,#bd1717); border-color:#8f1010; color:white; box-shadow:0 5px 18px #b719194d; }
+.quiz-number.played:hover { background:linear-gradient(145deg,#ff7777,#bd1717); }
+.selection-note { font-size:clamp(.9rem, 1.6vw, 1.1rem); }
+@media(max-width:650px) {
+  .selection-screen { min-height:calc(100vh - 100px); }
+  .quiz-number-grid { grid-template-columns:repeat(2, minmax(0,1fr)); max-width:520px; gap:14px; }
+  .quiz-number { aspect-ratio:1.45; font-size:2.4rem; }
+}
+
+
+/* Final presentation fixes: true circular quiz buttons and a reliable fullscreen fallback. */
+.quiz-number-grid { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+.quiz-number { width:clamp(76px, 12vw, 150px); aspect-ratio:1 / 1; height:auto; border-radius:50% !important; justify-self:center; }
+@media(max-width:650px) {
+  .quiz-number-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .quiz-number { width:clamp(76px, 24vw, 128px); aspect-ratio:1 / 1; font-size:2.4rem; }
+}
+body.app-fullscreen { overflow:auto; background:#f5ecd9; }
+body.app-fullscreen .topbar { position:sticky; top:0; z-index:20; }
+body.app-fullscreen .app-shell { width:100%; max-width:none; min-height:calc(100vh - 72px); margin:0; padding:clamp(18px, 3vw, 48px); border-radius:0; }
+body.app-fullscreen .screen.active { min-height:calc(100vh - 120px); }
+body.app-fullscreen .selection-screen.active { justify-content:center; }
+body.app-fullscreen footer { display:none; }
+body.app-fullscreen .quiz-number-grid { width:min(100%, 1120px); }
+
+
+/* Reliable presentation fullscreen fallback */
+html, body { min-height:100%; }
+body.app-fullscreen {
+  position:fixed !important; inset:0 !important; width:100vw !important;
+  height:100vh !important; min-height:100vh !important; overflow:auto !important;
+  z-index:999999 !important; margin:0 !important;
+}
+body.app-fullscreen .app-shell {
+  box-sizing:border-box; width:100% !important; max-width:none !important;
+  min-height:calc(100vh - 70px) !important; margin:0 !important;
+  border-radius:0 !important;
+}
+body.app-fullscreen .selection-screen.active { min-height:calc(100vh - 110px) !important; }
+body.app-fullscreen .quiz-number-grid {
+  display:grid !important; grid-template-columns:repeat(5, minmax(0, 1fr)) !important;
+  justify-items:center; align-items:center; width:min(94vw, 1120px) !important;
+}
+body.app-fullscreen .quiz-number {
+  width:clamp(82px, 12vw, 150px) !important; height:auto !important;
+  aspect-ratio:1 / 1 !important; border-radius:50% !important;
+}
+body.app-fullscreen footer { display:none !important; }
+#fullscreenBtn { cursor:pointer; touch-action:manipulation; }
+@media(max-width:650px) {
+  body.app-fullscreen .quiz-number-grid { grid-template-columns:repeat(2, minmax(0, 1fr)) !important; }
+  body.app-fullscreen .quiz-number { width:clamp(82px, 25vw, 135px) !important; }
+}
+
+
+/* Final interaction and presentation safeguards */
+.topbar { position:relative; z-index:1000001; }
+.top-actions, #fullscreenBtn { position:relative; z-index:1000002; pointer-events:auto; }
+#fullscreenBtn { display:inline-grid; place-items:center; cursor:pointer; }
+body.app-fullscreen {
+  position:fixed !important; inset:0 !important; width:100vw !important;
+  height:100vh !important; min-height:100vh !important; overflow:auto !important;
+  z-index:1000000 !important; margin:0 !important;
+}
+body.app-fullscreen .bg-overlay { position:fixed; z-index:0; pointer-events:none; }
+body.app-fullscreen .topbar,
+body.app-fullscreen .app-shell,
+body.app-fullscreen footer { position:relative; z-index:1; }
+body.app-fullscreen .app-shell { width:100% !important; max-width:none !important; }
+body.app-fullscreen .screen { pointer-events:auto; }
+.quiz-number { cursor:pointer; }

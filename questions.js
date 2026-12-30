@@ -97,5 +97,19 @@ quizQuestions.push(
     options: ["Bagan（バガン）", "Yangon（ヤンゴン）", "Naypyidaw（ネピドー）", "Pathein（パテイン）"],
     correctIndex: 0,
     explanation: "ပုဂံဟာ ရှေးဟောင်းစေတီပုထိုးများစွာရှိတဲ့ နာမည်ကြီး မြို့တစ်မြို့ ဖြစ်ပါတယ်။"
+  },
+  {
+    japanese: "ミャンマーの首都はどこですか。",
+    burmese: "မြန်မာနိုင်ငံရဲ့ မြို့တော်က ဘယ်မြို့လဲ။",
+    image: "assets/quiz13.jpg",
+    options: [
+        "ヤンゴン",
+        "ネーピードー",
+        "マンダレー",
+        "バガン"
+    ],
+    correctIndex: 1,
+    explanation: "မြန်မာနိုင်ငံရဲ့ မြို့တော်က နေပြည်တော် ဖြစ်ပါတယ်။"
   }
+  
 );
